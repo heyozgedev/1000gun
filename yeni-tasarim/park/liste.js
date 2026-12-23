@@ -7,7 +7,7 @@ const L = DURAKLAR, neden = new URLSearchParams(location.search).get('neden');
 document.getElementById('liste').innerHTML = `
   <div class="liste-bas"><p class="ust-yazi">OSMANGAZİ BELEDİYESİ</p><h1>Bursa'nın Kalbinde <em>1000 Gün</em> Birlikte Her Gün</h1>
     <p>${neden ? 'Cihazınızda 3B park açılamadı. ' : ''}${L.length} durağın rakamları aşağıda.</p>
-    ${neden === 'destek' ? '' : '<a class="basla" href="./">3B parkta gez</a>'} <a class="basla" href="1000-gun-sunum.pdf" target="_blank" rel="noopener">Sunumu aç (PDF)</a></div>
+    ${neden === 'destek' ? '' : '<a class="basla" href="./">3B parkta gez</a>'} <a class="basla" href="${new URL('../../sunum.pdf', import.meta.url).href}" target="_blank" rel="noopener">Sunumu aç (PDF)</a></div>
   <div class="liste-kartlar">${L.map((m, i) => `<section class="liste-kart"><p class="sira"><b>${String(i + 1).padStart(2, '0')}</b> / ${L.length}</p><h2>${esc(m.ad)}</h2>
     <div class="bas">${esc(etiket(m.veri[0]).toLocaleUpperCase('tr'))}</div><div class="dev">${esc(m.veri[0][0])} <small>${esc(m.veri[0][1])}</small></div>
     <ul>${m.veri.slice(1, 3).map(satir).join('')}</ul>${m.veri.length > 3 ? `<details><summary>Diğer rakamlar (${m.veri.length - 3})</summary><ul>${m.veri.slice(3).map(satir).join('')}</ul></details>` : ''}</section>`).join('')}</div>`;

@@ -47,7 +47,8 @@ const mgr = new THREE.LoadingManager();
 let enIleri = 0; mgr.onProgress = (_, a, b) => { enIleri = Math.max(enIleri, a / b); window.parkIlerleme?.(enIleri); };
 const tl = new THREE.TextureLoader(mgr);
 const aniso = renderer.capabilities.getMaxAnisotropy();
-const VA = '../../sahne-park/varlik/';
+const yol = f => new URL(f, import.meta.url).href;   // dosyalar bu betiğe göre bulunur: sayfa hangi adreste olursa olsun çalışır
+const VA = yol('../../sahne-park/varlik/');
 const tex = (f, srgb = true) => { const t = tl.load(VA + f); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
 const T = { grass: tex('leafy_grass_diff.webp'), pave: tex('herringbone_pavement_diff.webp'), conc: tex('concrete_pavement_diff.webp'), wall: tex('beige_wall_diff.webp'), roof: tex('clay_roof_tiles_diff.webp') };
 
@@ -295,7 +296,7 @@ const lambalar = [];
     const ciz = (c, w, h) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h);
       if (lg.complete && lg.naturalWidth) { const s = h * 0.68; c.drawImage(lg, 58, 112, 286, 296, w / 2 - s * 0.483, h * 0.06, s * 0.966, s); }   // logo.png'nin boş kenarları kırpılır
       c.fillStyle = '#00463A'; c.textAlign = 'center'; c.font = '700 ' + Math.round(h * 0.18) + 'px Kurum, sans-serif'; c.fillText('OSMANGAZİ', w / 2, h * 0.92); };
-    const t = tuval(768, 512, ciz); lg.onload = () => { ciz(t.image.getContext('2d'), 768, 512); t.needsUpdate = true; }; lg.src = '../varlik/logo.png';
+    const t = tuval(768, 512, ciz); lg.onload = () => { ciz(t.image.getContext('2d'), 768, 512); t.needsUpdate = true; }; lg.src = yol('../varlik/logo.png');
     document.fonts.load('700 40px Kurum').then(() => lg.onload()).catch(() => {});
     hedef.material = new THREE.MeshStandardMaterial({ map: t, color: 0xc0c2be, side: THREE.DoubleSide, roughness: 0.95 }); } }   // gri çarpan: beyaz kumaş güneşte patlamasın
 
@@ -316,7 +317,7 @@ function parkLambasi() {
 // saha işleri ve banklar
 {
   const gltfY = new GLTFLoader(mgr);
-  const kur = sahaKur({ std, tuval, logoUrl: '../varlik/logo.png', yukle: (u, f) => gltfY.load(u, f), hayvanYolu: '../varlik/hayvan/', cafeLogoUrl: '../varlik/genc-cafe-logo.jpg', kalpLogoUrl: '../varlik/bursanin-kalbi.png', fidanTac: () => { const m = new THREE.Mesh(tepe(1.75, 0.5, 0.62, 26, 0.42), yaprakM.clone()); m.material.color.set(0xb4d27a); return m; } });
+  const kur = sahaKur({ std, tuval, logoUrl: yol('../varlik/logo.png'), yukle: (u, f) => gltfY.load(u, f), hayvanYolu: yol('../varlik/hayvan/'), cafeLogoUrl: yol('../varlik/genc-cafe-logo.jpg'), kalpLogoUrl: yol('../varlik/bursanin-kalbi.png'), fidanTac: () => { const m = new THREE.Mesh(tepe(1.75, 0.5, 0.62, 26, 0.42), yaprakM.clone()); m.material.color.set(0xb4d27a); return m; } });
   for (const k in SAHA) { const o = SAHA[k], r = kur[o.id](), kt = new THREE.Box3().setFromObject(r.g).getSize(new THREE.Vector3()); o.en = kt.x; o.boy = kt.y; r.g.position.copy(o.pos); r.g.rotation.y = o.ry; scene.add(r.g); if (r.anim) sahaAnim.push(r.anim); r.g.traverse(m => { if (m.userData.geceTabela) { m.material.userData.taban = m.userData.taban || 0; geceTabela.push(m.material); } }); o.bak = r.bak.clone().applyEuler(r.g.rotation).add(o.pos); }
   for (const o of EK) { const r = kur[o.id](); r.g.position.copy(o.pos); r.g.rotation.y = o.ry; scene.add(r.g); if (r.anim) sahaAnim.push(r.anim); r.g.traverse(m => { if (m.userData.geceTabela) { m.material.userData.taban = m.userData.taban || 0; geceTabela.push(m.material); } }); }
   for (const b of BANK) { const g = new THREE.Group(); bench(L, g, 0, 0.25); g.position.set(b.pos.x, -0.3, b.pos.z); g.rotation.y = b.ry; sh(g); scene.add(g); }
@@ -441,7 +442,7 @@ function icerik(k) {
     <h1>${kelimeler("Bursa'nın Kalbinde")}<br><em>${kelimeler('1000 Gün', .15)}</em></h1>
     <p class="slogan">${kelimeler('Birlikte Her Gün', .3)}</p>
     <p class="alt">${kelimeler('Bu hikâye, ortak emeğin hikâyesi. Parkta yürüyün, birlikte neler yaptığımızı durak durak görün.', .4)}</p>
-    <div class="ucluk">${GIRIS.map(g => `<span><b>${esc(g[0])}</b> ${esc(g[1])}</span>`).join('')}</div><div class="secim"><button class="sec dolu" data-git="1"><b>Duraklara git</b><small>Parkta 13 durak</small></button><a class="sec" href="1000-gun-sunum.pdf" target="_blank" rel="noopener"><b>Sunumu aç</b><small>PDF, 31 sayfa</small></a></div></div>`;
+    <div class="ucluk">${GIRIS.map(g => `<span><b>${esc(g[0])}</b> ${esc(g[1])}</span>`).join('')}</div><div class="secim"><button class="sec dolu" data-git="1"><b>Duraklara git</b><small>Parkta 13 durak</small></button><a class="sec" href="${yol('../../sunum.pdf')}" target="_blank" rel="noopener"><b>Sunumu aç</b><small>PDF, 31 sayfa</small></a></div></div>`;
   if (k === ADIM - 1) return `<div class="icerik orta giris"><p class="ust">YÜRÜYÜŞÜN SONU</p>
     <h2>${kelimeler("Bursa'nın Kalbinde")}<br><em>${kelimeler('1000 Gün', .15)}</em></h2>
     <p class="slogan">${kelimeler('Birlikte Her Gün', .3)}</p>
