@@ -1,4 +1,4 @@
-// 1000 Gün — belediye binasının parkında yürüyüş. Her adımda bir müdürlük kartı.
+// 1000 Gün — belediye binasının parkında yürüyüş. Her adımda bir konu kartı.
 // ?adim=<k> doğrudan durağa · ?gece=1 · ?shot=1 tek kare (ekran görüntüsü aracı)
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -8,7 +8,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { belediyeHD, bench } from '../../sehir-test/hd.js';
-import { MUDURLUKLER } from '../veri.js';
+import { DURAKLAR, GIRIS } from './duraklar.js';
 import { sahaKur } from './saha.js';
 
 const q = new URLSearchParams(location.search);
@@ -25,9 +25,9 @@ let seed = 21; const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.
 const rr = (a, b) => a + rnd() * (b - a);
 
 /* ---------------- veri ---------------- */
-const LISTE = [...MUDURLUKLER.filter(m => m.veri.length), ...MUDURLUKLER.filter(m => !m.veri.length)];
+const LISTE = DURAKLAR;
 const N = LISTE.length;
-const ADIM = N + 2;                       // 0 açılış, 1..N müdürlük, N+1 kapanış (belediye önü)
+const ADIM = N + 2;                       // 0 açılış, 1..N konu durağı, N+1 kapanış (belediye önü)
 const etiket = v => v[2] || (v[1][0].toLocaleUpperCase('tr') + v[1].slice(1));
 
 /* ---------------- renderer ---------------- */
@@ -112,14 +112,17 @@ const durakU = k => k === 0 ? 0 : k === ADIM - 1 ? 1 : UBAS + (USON - UBAS) * (k
 const yanVek = u => { const t = YOL.getTangentAt(kisit(u)); return new THREE.Vector3(-t.z, 0, t.x).normalize(); };
 const durakYan = k => k % 2 ? 1 : -1;                     // çiçek tarhı / saha işinin tarafı
 // saha işi: du = duraktan ne kadar ileride, ofs = yoldan uzaklık, acik = çevresinde ağaçsız yarıçap
-const SAHA_AYAR = { iletisim: { du: 0.036, ofs: 2.9, acik: 3.6 }, temizlik: { du: 0.05, ofs: 4.9, acik: 4.8 }, imar: { du: 0.058, ofs: 8, acik: 6 }, kentsel: { du: 0.04, ofs: 3.6, acik: 3.6 }, zabita: { du: 0.062, ofs: 7.2, acik: 5.4 },
+const SAHA_AYAR = { iletisim: { du: 0.036, ofs: 2.9, acik: 3.6 }, temizlik: { du: 0.05, ofs: 4.9, acik: 4.8 }, imar: { du: 0.058, ofs: 8, acik: 6 }, kentsel: { du: 0.04, ofs: 3.6, acik: 3.6 }, zabita: { du: 0.062, ofs: 7.2, acik: 5.4, sag: 0.27, uzak: 1.35 },
   akilli: { du: 0.038, ofs: 3.3, acik: 3 }, sosyal: { du: 0.04, ofs: 4.4, acik: 4.6 }, afet: { du: 0.06, ofs: 10, acik: 6.5, ters: true }, oki: { du: 0.05, ofs: 5.4, acik: 4.6 }, fen: { du: 0.055, ofs: 6.6, acik: 6.2 }, basin: { du: 0.032, ofs: 2.6, acik: 2.2 }, veteriner: { du: 0.034, ofs: 3.8, acik: 3.2 }, iklim: { du: 0.036, ofs: 3.9, acik: 4 },
-  spor: { du: 0.046, ofs: 6.2, acik: 7 }, park: { du: 0.044, ofs: 4.2, acik: 6 }, kultur: { du: 0.044, ofs: 5.4, acik: 6.2 } };
+  spor: { du: 0.046, ofs: 6.2, acik: 7 }, park: { du: 0.044, ofs: 4.2, acik: 6 }, kultur: { du: 0.044, ofs: 5.4, acik: 6.2 }, dunya: { du: 0.036, ofs: 2.9, acik: 3 }, gunes: { du: 0.046, ofs: 5, acik: 5 } };
+const EK = [];   // aynı durağın ikinci, üçüncü işi: [{id, pos, ry, acik}]
 const SAHA = {};   // k -> {id, pos, ry, acik}
 LISTE.forEach((m, i) => {
-  const a = SAHA_AYAR[m.id]; if (!a) return; const k = i + 1, u = Math.min(1, durakU(k) + a.du), sy = durakYan(k) * (a.ters ? -1 : 1), y = yanVek(u);
+  const a = SAHA_AYAR[m.sahne]; if (!a) return; const k = i + 1, u = Math.min(1, durakU(k) + a.du), sy = durakYan(k) * (a.ters ? -1 : 1), y = yanVek(u);
   const pos = YOL.getPointAt(u).addScaledVector(y, sy * (YG / 2 + a.ofs)), yon = YOL.getPointAt(durakU(k)).sub(pos);   // ön yüz durağa bakar
-  SAHA[k] = { id: m.id, pos, ry: Math.atan2(yon.x, yon.z), acik: a.acik, geri: a.geri || 0 };
+  SAHA[k] = { id: m.sahne, pos, ry: Math.atan2(yon.x, yon.z), acik: a.acik, geri: a.geri || 0, sag: a.sag || 0.32, uzak: a.uzak || 1 };
+  for (const e of m.ek || []) { const b = SAHA_AYAR[e.sahne], eu = Math.min(1, durakU(k) + e.du), ey = yanVek(eu), es = (e.ayni ? 1 : -1) * sy, ep = YOL.getPointAt(eu).addScaledVector(ey, es * (YG / 2 + b.ofs)), yn = YOL.getPointAt(Math.max(0, eu - 0.03)).sub(ep);
+    EK.push({ id: e.sahne, pos: ep, ry: Math.atan2(yn.x, yn.z), acik: b.acik }); }
 });
 const BANK = [];   // saha işi olmayan her üçüncü durakta, yola bakan bank
 for (let k = 1; k <= N; k++) if (!SAHA[k] && k % 3 === 0 && k !== 18) {   // 18: bank kameranın dibine düşüyor
@@ -127,6 +130,7 @@ for (let k = 1; k <= N; k++) if (!SAHA[k] && k % 3 === 0 && k !== 18) {   // 18:
   BANK.push({ pos, ry: Math.atan2(yon.x, yon.z) });
 }
 const bosMu = (x, z, pay = 0) => { for (const k in SAHA) { const o = SAHA[k]; if (Math.hypot(o.pos.x - x, o.pos.z - z) < o.acik + pay) return false; }
+  for (const o of EK) if (Math.hypot(o.pos.x - x, o.pos.z - z) < o.acik + pay) return false;
   for (const b of BANK) if (Math.hypot(b.pos.x - x, b.pos.z - z) < 2.2 + pay) return false; return true; };
 {
   const n = ornek.length, pos = [], uv = [], idx = []; let s = 0;
@@ -278,6 +282,7 @@ const lambalar = [];
     } else { for (let i = 0; i < n; i++, j++) cicek.setMatrixAt(j, _m.makeScale(0, 0, 0)); }
     // lamba ve bank (açık dünyadaki modeller)
     const lu = Math.min(1, u + 0.026), lt = YOL.getTangentAt(lu), ly = new THREE.Vector3(-lt.z, 0, lt.x).normalize(); const lp = YOL.getPointAt(lu).addScaledVector(ly, -s * (YG / 2 + 1.8));
+    if (SAHA[k] && SAHA_AYAR[SAHA[k].id].ters) continue;   // iş lambanın tarafındaysa önünü kapatmasın
     const lg = parkLambasi(); lg.position.set(lp.x, 0, lp.z); scene.add(lg); lambalar.push(lp);
   }
   cicek.castShadow = true; scene.add(cicek);
@@ -312,7 +317,8 @@ function parkLambasi() {
 {
   const gltfY = new GLTFLoader(mgr);
   const kur = sahaKur({ std, tuval, logoUrl: '../varlik/logo.png', yukle: (u, f) => gltfY.load(u, f), hayvanYolu: '../varlik/hayvan/', cafeLogoUrl: '../varlik/genc-cafe-logo.jpg', kalpLogoUrl: '../varlik/bursanin-kalbi.png', fidanTac: () => { const m = new THREE.Mesh(tepe(1.75, 0.5, 0.62, 26, 0.42), yaprakM.clone()); m.material.color.set(0xb4d27a); return m; } });
-  for (const k in SAHA) { const o = SAHA[k], r = kur[o.id](); r.g.position.copy(o.pos); r.g.rotation.y = o.ry; scene.add(r.g); if (r.anim) sahaAnim.push(r.anim); r.g.traverse(m => { if (m.userData.geceTabela) { m.material.userData.taban = m.userData.taban || 0; geceTabela.push(m.material); } }); o.bak = r.bak.clone().applyEuler(r.g.rotation).add(o.pos); }
+  for (const k in SAHA) { const o = SAHA[k], r = kur[o.id](), kt = new THREE.Box3().setFromObject(r.g).getSize(new THREE.Vector3()); o.en = kt.x; o.boy = kt.y; r.g.position.copy(o.pos); r.g.rotation.y = o.ry; scene.add(r.g); if (r.anim) sahaAnim.push(r.anim); r.g.traverse(m => { if (m.userData.geceTabela) { m.material.userData.taban = m.userData.taban || 0; geceTabela.push(m.material); } }); o.bak = r.bak.clone().applyEuler(r.g.rotation).add(o.pos); }
+  for (const o of EK) { const r = kur[o.id](); r.g.position.copy(o.pos); r.g.rotation.y = o.ry; scene.add(r.g); if (r.anim) sahaAnim.push(r.anim); r.g.traverse(m => { if (m.userData.geceTabela) { m.material.userData.taban = m.userData.taban || 0; geceTabela.push(m.material); } }); }
   for (const b of BANK) { const g = new THREE.Group(); bench(L, g, 0, 0.25); g.position.set(b.pos.x, -0.3, b.pos.z); g.rotation.y = b.ry; sh(g); scene.add(g); }
 }
 // gece: lamba ışık havuzları (ucuz, ışık kaynağı yok)
@@ -324,16 +330,35 @@ for (const [x, z] of [[-4, 30], [8, 30], [-4, 8], [8, 8]]) { const m = new THREE
 
 /* ---------------- kamera ---------------- */
 const GOZ = 1.65;
+// kartın boş bıraktığı alan: yc = alanın dikey ortası (-1..1), h/w = alanın ekrana oranı
+const cer = {};
+function cerceve(k) {
+  if (cer[k]) return cer[k];
+  if (!MOBIL) cer[k] = { yc: 0, h: 0.9, w: (innerWidth - 576) / innerWidth };
+  else {
+    const el = document.createElement('div'); el.className = 'metin'; el.style.visibility = 'hidden'; el.innerHTML = icerik(k); document.body.append(el);
+    const ust = 62, alt = el.getBoundingClientRect().bottom - el.querySelector('.kart').offsetHeight - 6; el.remove();
+    cer[k] = { yc: 1 - (ust + alt) / innerHeight, h: Math.max(0.08, (alt - ust) / innerHeight), w: 0.96 };
+  }
+  const o = SAHA[k];
+  if (o) {   // iş bu alana sığana kadar patikada geri çekil
+    const c = cer[k], tn = Math.tan(camera.fov * Math.PI / 360), gerek = Math.max(Math.min(o.en, 7.6) * (MOBIL ? 0.94 : 0.94 * o.uzak) / (2 * tn * camera.aspect * c.w), Math.min(o.boy, 4) / (2 * tn * c.h));
+    let g = 0; while (g < 0.034 && durakU(k) - g > 0.004 && YOL.getPointAt(durakU(k) - g).distanceTo(o.pos) < gerek) g += 0.002;
+    o.geri = g;
+  }
+  return cer[k];
+}
+function cerceveYenile() { for (const k in cer) delete cer[k]; if (!gecis) kamUygula(kamDurum(simdi)); }
 function kamDurum(k) {   // durakta kameranın konumu ve bakışı
   if (k === 0) return MOBIL ? { p: new THREE.Vector3(10, 26, 150), b: new THREE.Vector3(0, 26, 0) } : { p: new THREE.Vector3(-30, 30, 200), b: new THREE.Vector3(-14, 14, 0) };
-  if (k === ADIM - 1) return MOBIL ? { p: new THREE.Vector3(2, 5, 84), b: new THREE.Vector3(1.5, 21, -14) } : { p: new THREE.Vector3(-8, 4.5, 74), b: new THREE.Vector3(-14, 17, -14) };
-  const u = durakU(k), p = YOL.getPointAt(u).setY(GOZ), b = YOL.getPointAt(Math.min(1, u + 0.05)).setY(GOZ + (MOBIL ? 0.9 : 0.6));
+  if (k === ADIM - 1) return MOBIL ? { p: new THREE.Vector3(-11, 4, 49), b: new THREE.Vector3(-19, 34, -14) } : { p: new THREE.Vector3(-8, 4.5, 74), b: new THREE.Vector3(-14, 28, -14) };
+  const c = cerceve(k), u = durakU(k), p = YOL.getPointAt(u).setY(GOZ), b = YOL.getPointAt(Math.min(1, u + 0.05)).setY(GOZ + (MOBIL ? 0.9 : 0.6));
   const o = SAHA[k];
-  if (o && MOBIL && o.geri) p.copy(YOL.getPointAt(u - o.geri)).setY(GOZ);   // dar ekranda geniş iş sığsın diye biraz geride dur
+  if (o && o.geri) p.copy(YOL.getPointAt(u - o.geri)).setY(GOZ);
   if (o) {   // durunca başını yol kenarındaki işe çevirir
     const hedef = o.bak.clone();
-    if (MOBIL) { b.copy(hedef); b.y -= 0.27 * Math.hypot(hedef.x - p.x, hedef.z - p.z); }   // kamera hafif aşağı eğilir: iş kartın üstünde kalır
-    else { const sag = new THREE.Vector3().subVectors(hedef, p).cross(new THREE.Vector3(0, 1, 0)).normalize(); hedef.addScaledVector(sag, 0.32 * hedef.distanceTo(p)); b.lerp(hedef, 0.85); b.y = GOZ * 0.75; }
+    if (MOBIL) { b.copy(hedef); b.y -= c.yc * Math.tan(camera.fov * Math.PI / 360) * Math.hypot(hedef.x - p.x, hedef.z - p.z); }   // kamera hafif aşağı eğilir: iş kartın üstünde kalır
+    else { const sag = new THREE.Vector3().subVectors(hedef, p).cross(new THREE.Vector3(0, 1, 0)).normalize(); hedef.addScaledVector(sag, o.sag * hedef.distanceTo(p)); b.lerp(hedef, 0.85); b.y = GOZ * 0.75; }
   }
   return { p, b };
 }
@@ -345,7 +370,6 @@ let simdi = q.has('adim') ? Math.max(0, Math.min(ADIM - 1, +q.get('adim'))) : 0;
 let gecis = null;   // {a, b, t0, sure}
 const kamP = new THREE.Vector3(), kamB = new THREE.Vector3();
 function kamUygula(d) { kamP.copy(d.p); kamB.copy(d.b); }
-kamUygula(kamDurum(simdi));
 
 function git(hedef, hizli) {
   hedef = Math.max(0, Math.min(ADIM - 1, hedef));
@@ -368,7 +392,7 @@ function gecisGuncelle(now) {
   const { a, b, dA, dB } = gecis;
   if (a >= 1 && b >= 1 && a <= N && b <= N) {
     // patika üstünde yürü: durak → yürüyüş → durak, bakış ileriye
-    const kamU = k => durakU(k) - (MOBIL && SAHA[k] ? SAHA[k].geri : 0), uA = kamU(a), uB = kamU(b), u = lerp(uA, uB, e);
+    const kamU = k => durakU(k) - (SAHA[k] ? SAHA[k].geri : 0), uA = kamU(a), uB = kamU(b), u = lerp(uA, uB, e);
     const y = yurumeKamerasi(u);
     const w = Math.sin(Math.PI * x);              // ortada tam yürüyüş bakışı
     kamP.copy(y.p).setY(GOZ + Math.sin(x * Math.PI * 6) * 0.025 * w);    // hafif adım salınımı
@@ -397,7 +421,6 @@ function geceUygula(g) {
   L.atrium.emissive.set(0x9fe0b8); L.atrium.emissiveIntensity = g * 0.5;
   havuzM.opacity = g * 0.85;
   for (const m of geceTabela) m.emissiveIntensity = (m.userData.taban || 0) + g * 0.55;
-  bloom.strength = lerp(0.12, 0.75, g);
   document.body.classList.toggle('gece', g > 0.5);
 }
 $('#gece').addEventListener('click', () => { geceHedef = geceHedef ? 0 : 1; $('#gece').setAttribute('aria-pressed', !!geceHedef); $('#gece').textContent = geceHedef ? '☀' : '☾'; });
@@ -414,28 +437,32 @@ if (gece) { $('#gece').textContent = '☀'; $('#gece').setAttribute('aria-presse
 /* ---------------- metin / kart ---------------- */
 const kelimeler = (s, gecikme = 0) => s.split(' ').map((w, i) => `<span class="kelime" style="transition-delay:${gecikme + i * 0.06}s">${w}</span>`).join(' ');
 function icerik(k) {
-  if (k === 0) return `<div class="icerik orta"><p class="ust">BURSA'NIN KALBİ OSMANGAZİ</p>
-    <h1>${kelimeler('1000 günde')}<br><em>${kelimeler('neler yapıldı?', .12)}</em></h1>
-    <p class="alt">${kelimeler('Belediye binamızın parkında kısa bir yürüyüş. Her durakta bir müdürlük.', .3)}</p></div>`;
-  if (k === ADIM - 1) return `<div class="icerik orta"><p class="ust">YÜRÜYÜŞÜN SONU</p>
-    <h2>${kelimeler('1000 gün,')}<br><em>${kelimeler(`${N} müdürlük.`, .12)}</em></h2>
-    <p class="alt">${kelimeler('Osmangazi Belediyesi, Bursa\'nın kalbinde hizmete devam ediyor.', .3)}</p>
+  if (k === 0) return `<div class="icerik orta giris"><p class="ust">OSMANGAZİ BELEDİYESİ</p>
+    <h1>${kelimeler("Bursa'nın Kalbinde")}<br><em>${kelimeler('1000 Gün', .15)}</em></h1>
+    <p class="slogan">${kelimeler('Birlikte Her Gün', .3)}</p>
+    <p class="alt">${kelimeler('Bu hikâye, ortak emeğin hikâyesi. Parkta yürüyün, birlikte neler yaptığımızı durak durak görün.', .4)}</p>
+    <div class="ucluk">${GIRIS.map(g => `<span><b>${esc(g[0])}</b> ${esc(g[1])}</span>`).join('')}</div><div class="secim"><button class="sec dolu" data-git="1"><b>Duraklara git</b><small>Parkta 13 durak</small></button><a class="sec" href="1000-gun-sunum.pdf" target="_blank" rel="noopener"><b>Sunumu aç</b><small>PDF, 31 sayfa</small></a></div></div>`;
+  if (k === ADIM - 1) return `<div class="icerik orta giris"><p class="ust">YÜRÜYÜŞÜN SONU</p>
+    <h2>${kelimeler("Bursa'nın Kalbinde")}<br><em>${kelimeler('1000 Gün', .15)}</em></h2>
+    <p class="slogan">${kelimeler('Birlikte Her Gün', .3)}</p>
+    <p class="alt imza">${kelimeler('Erkan Aydın, Osmangazi Belediye Başkanı', .4)}</p>
     <button class="basla" data-git="0">Başa dön</button></div>`;
   const m = LISTE[k - 1], v = m.veri;
   return `<div class="icerik"><div class="kart">
-      <div class="kart-bas"><p class="sira"><b>${pad(k)}</b> / ${N} · MÜDÜRLÜK</p><h2>${kelimeler(esc(m.kisa))}</h2></div>${v.length ? `
+      <div class="kart-bas"><p class="sira"><b>${pad(k)}</b> / ${N}</p><h2>${kelimeler(esc(m.kisa))}</h2><p class="yazi">${esc(m.yazi)}</p></div>${v.length ? `
       <div class="bas">${esc(etiket(v[0]).toLocaleUpperCase('tr'))}</div>
       <div class="dev" data-say="${esc(v[0][0])}">${esc(v[0][0])}</div>
       <div class="birim">${esc(v[0][1])}</div>
       <div class="satirlar">${v.slice(1, 3).map(r => `<div class="r"><span>${esc(etiket(r))}</span><b>${esc(r[0])}<small>${esc(r[1])}</small></b></div>`).join('')}</div>
       ${v.length > 3 ? `<button class="tumu" data-tumu="${k}">Tüm rakamlar (${v.length})</button>` : ''}`
-      : '<p class="yok">Bu müdürlüğün 1000 gün rakamları yakında eklenecek.</p>'}</div></div>`;
+      : '<p class="yok">Bu durağın rakamları yakında eklenecek.</p>'}</div></div>`;
 }
 const metinEl = $('#metin');
+kamUygula(kamDurum(simdi));
 function metinGizle() { const ic = metinEl.firstElementChild; if (ic) ic.classList.remove('gor'); document.body.classList.remove('okuma'); }
 function metinGoster() {
   metinEl.innerHTML = icerik(simdi);
-  metinEl.classList.toggle('orta', simdi === 0 || simdi === ADIM - 1);
+  metinEl.classList.toggle('orta', simdi === 0 || simdi === ADIM - 1); metinEl.classList.toggle('son', simdi === ADIM - 1);
   requestAnimationFrame(() => requestAnimationFrame(() => { metinEl.firstElementChild?.classList.add('gor'); document.body.classList.add('okuma'); }));
   const dev = metinEl.querySelector('.dev'); if (dev && !azalt) sayac(dev);
   noktalar();
@@ -486,15 +513,18 @@ function tumu(k) {
   const m = LISTE[k - 1]; $('#tumuAd').textContent = m.ad;
   $('#tumuListe').innerHTML = m.veri.map(v => `<li><span>${esc(etiket(v))}</span><b>${esc(v[0])}<small>${esc(v[1])}</small></b></li>`).join('');
 }
-addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); });
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); cerceveYenile(); });
 
 /* ---------------- döngü ---------------- */
 const nefes = new THREE.Vector3(), bakis = new THREE.Vector3();
 let onceki = performance.now();
+const parlaHedef = () => MOBIL && simdi === ADIM - 1 ? 0.22 : 1;   // telefonda kapanış binaya çok yakın: gece parlaması kısılır
+let parla = parlaHedef();
 function kare(now) {
   const dt = Math.min(0.05, (now - onceki) / 1000); onceki = now;
   if (gece !== geceHedef) { gece += Math.sign(geceHedef - gece) * dt / 1.2; gece = kisit(gece); geceUygula(gece); }
   gecisGuncelle(now);
+  parla += (parlaHedef() - parla) * Math.min(1, dt * 2); bloom.strength = lerp(0.12, 0.75 * parla, gece);
   const s = now / 1000, dur = gecis || azalt ? 0 : 1;
   if (!azalt) for (const f of sahaAnim) f(s);
   nefes.set(Math.sin(s * 0.31) * 0.06, Math.sin(s * 0.47) * 0.035, 0).multiplyScalar(dur);
@@ -507,6 +537,7 @@ function kare(now) {
   composer.render();
 }
 mgr.onLoad = () => {
+  cerceveYenile();
   renderer.compile(scene, camera);
   if (SHOT) { kare(performance.now()); window.parkHazir?.(); metinGoster(); requestAnimationFrame(() => { kare(performance.now()); setTimeout(() => { kare(performance.now()); document.title = 'ready'; }, 1700); }); return; }
   kare(performance.now()); window.parkHazir?.();

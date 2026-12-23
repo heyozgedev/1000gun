@@ -683,5 +683,46 @@ export function sahaKur({ std, tuval, logoUrl, fidanTac, yukle, hayvanYolu = '',
     return { g: ag(g), r: 3.4, bak: V(-0.4, 1.4, 0) };
   }
 
-  return { iletisim, temizlik, imar, kentsel, zabita, akilli, sosyal, afet, veteriner, iklim, spor, park, kultur, oki, basin, fen };
+  /* ---------- Osmangazi'den dünyaya: yön tabelası ve dünya küresi ---------- */
+  function dunya() {
+    const g = new THREE.Group();
+    silindir(1.9, 2, 0.14, M.beton, 0, 0, 0, g, 40);
+    silindir(0.07, 0.08, 3.5, M.metal, -0.75, 0.14, 0, g);
+    silindir(0.12, 0.12, 0.08, M.metal, -0.75, 3.64, 0, g);
+    const levha = (yazi, renk, y, aci) => {
+      const t = tuval(768, 160, (c, w, h) => { c.fillStyle = renk; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 74px Kurum, sans-serif'; c.fillText(yazi, w / 2, h / 2 + 6); });
+      const m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0 }), k = std(renk, { roughness: 0.6 });
+      const o = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.365, 0.06), [k, k, k, k, m, m]); o.position.set(-0.75, y, 0.1); o.rotation.y = aci; g.add(o);
+      const on = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 0.365), m); on.position.set(0, 0, 0.032); on.userData.geceTabela = true; on.userData.golgesiz = true; o.add(on);
+    };
+    levha('22 kardeş şehir', '#00463A', 3.3, 0.16); levha('35 ülke', '#6F8E15', 2.85, -0.14); levha('674 proje ortağı', '#144d6e', 2.4, 0.1);
+    // küre: enlem ve boylam halkaları, yavaşça döner
+    silindir(0.42, 0.55, 0.5, M.beton, 0.95, 0.14, 0.1, g, 28);
+    const K = new THREE.Group(); K.position.set(0.95, 1.42, 0.1); K.rotation.z = 0.32; g.add(K);
+    K.add(new THREE.Mesh(new THREE.SphereGeometry(0.7, 36, 24), std(0x2f86a8, { roughness: 0.35, metalness: 0.1 })));
+    const D = new THREE.Group(); K.add(D);
+    for (let i = 0; i < 6; i++) { const h = new THREE.Mesh(new THREE.TorusGeometry(0.715, 0.012, 6, 60), M.beyaz); h.rotation.y = i * Math.PI / 6; D.add(h); }
+    for (const e of [-0.42, 0, 0.42]) { const h = new THREE.Mesh(new THREE.TorusGeometry(Math.sqrt(0.51 - e * e), 0.012, 6, 60), M.beyaz); h.rotation.x = Math.PI / 2; h.position.y = e; D.add(h); }
+    for (let i = 0; i < 12; i++) { const a = i * 2.4, y = -0.45 + i * 0.082, r = Math.sqrt(0.52 - y * y), n = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), M.sari); n.position.set(Math.cos(a) * r, y, Math.sin(a) * r); D.add(n); }
+    return { g: ag(g), r: 2.2, bak: V(0, 1.8, 0), anim: t => { D.rotation.y = t * 0.25; } };
+  }
+
+  /* ---------- Kaynaklarımız: güneş panelleri ---------- */
+  function gunes() {
+    const g = new THREE.Group();
+    const hucre = tuval(512, 256, (c, w, h) => { c.fillStyle = '#12305c'; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(214,226,240,.75)'; c.lineWidth = 3;
+      for (let x = 0; x <= w; x += w / 8) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); } for (let y = 0; y <= h; y += h / 4) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); } });
+    const pm = new THREE.MeshStandardMaterial({ map: hucre, roughness: 0.18, metalness: 0.35 });
+    for (const [x, z] of [[-1.75, 0.5], [1.75, 0.5], [-1.75, -2], [1.75, -2]]) {
+      for (const dx of [-1.2, 1.2]) { silindir(0.05, 0.05, 0.75, M.metal, x + dx, 0, z + 0.55, g); silindir(0.05, 0.05, 1.75, M.metal, x + dx, 0, z - 0.6, g); }
+      const p = new THREE.Group(); p.position.set(x, 1.26, z); p.rotation.x = 0.72; g.add(p);
+      kutu(3.2, 0.06, 1.7, M.celik, 0, 0, 0, p); const y = new THREE.Mesh(new THREE.PlaneGeometry(3.08, 1.58).rotateX(-Math.PI / 2), pm); y.position.y = 0.066; p.add(y);
+    }
+    const lv = yaziDoku(900, 360, (c, w, h) => { c.fillStyle = '#00463A'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = '700 84px Kurum, sans-serif'; c.fillText('Güneşten', w / 2, 150); c.fillStyle = '#b7cf6a'; c.fillText('elektrik', w / 2, 258); });
+    for (const x of [-0.62, 0.62]) silindir(0.035, 0.035, 1.05, M.metal, x, 0, 2.2, g);
+    const l = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.6), new THREE.MeshStandardMaterial({ map: lv, roughness: 0.7, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: lv, emissiveIntensity: 0 })); l.position.set(0, 1, 2.24); l.userData.geceTabela = true; g.add(l);
+    return { g: ag(g), r: 3.8, bak: V(0, 1.3, 0) };
+  }
+
+  return { iletisim, temizlik, imar, kentsel, zabita, akilli, sosyal, afet, veteriner, iklim, spor, park, kultur, oki, basin, fen, dunya, gunes };
 }

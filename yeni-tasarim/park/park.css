@@ -165,3 +165,41 @@ body.hazir .yukleme{opacity:0;visibility:hidden;pointer-events:none}
 .liste-kart li b{color:var(--zumrut);white-space:nowrap}
 .liste-kart li small{font-size:12px;color:var(--zeytin-koyu);margin-left:4px}
 .liste-kart summary{cursor:pointer;padding:11px 0;border-top:1px solid rgba(0,70,58,.12);font-size:14px;font-weight:700;color:var(--zumrut)}
+
+/* giriş ve kapanış: Bursa'nın Kalbinde 1000 Gün Birlikte Her Gün */
+.giris h1 em,.giris h2 em{display:inline-block;font-size:1.9em;line-height:1;letter-spacing:-.045em}
+.giris .slogan{display:inline-block;margin-top:14px;padding:9px 22px;border-radius:999px;background:var(--zumrut);color:#fff;font-size:clamp(18px,5vw,24px);font-weight:700;line-height:1.2}
+.icerik.giris{max-width:620px;margin:0 auto}
+.icerik.giris p.alt{max-width:430px;margin-left:auto;margin-right:auto}
+.ucluk{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:16px;opacity:0;transition:opacity .8s 1s}
+.gor .ucluk{opacity:1}
+.ucluk span{padding:7px 14px;border-radius:999px;background:var(--kart);border:1px solid var(--kenar);font-size:14px;color:var(--yazi)}
+.ucluk b{color:var(--zumrut)}
+body.gece .ucluk b{color:#fff}
+.kart-bas .yazi{font-size:15px;line-height:1.4;margin-top:6px;color:var(--yazi);opacity:.85}
+#tumuListe span{min-width:0}
+.kart .r span{min-width:0}
+@media(max-width:899px){.icerik.giris p.imza{font-size:13.5px!important;padding:8px 14px!important;white-space:nowrap}}
+.icerik.giris p.imza{width:fit-content;padding:8px 18px;border-radius:999px;background:var(--kart);opacity:1;font-size:15px}
+
+.secim{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:18px;pointer-events:auto}
+.secim .sec{display:block;min-width:190px;padding:12px 22px;border-radius:18px;border:2px solid var(--zumrut);background:var(--kart);color:var(--zumrut);font:inherit;text-align:center;text-decoration:none;cursor:pointer}
+.secim .dolu{background:var(--zumrut);color:#fff}
+.secim b{display:block;font-size:17px;line-height:1.3}
+.secim small{display:block;font-size:13px;opacity:.9}
+@media(max-width:480px){.secim{flex-wrap:nowrap;gap:8px;margin-top:14px}.secim .sec{flex:1 1 0;min-width:0;padding:10px 6px;border-radius:16px}.secim b{font-size:15px}.secim small{font-size:12px}.ucluk{gap:6px}.ucluk span{padding:6px 10px;font-size:13px}}
+
+/* telefonda kart kısa kalsın, sahneye yer açılsın */
+@media (max-width:899px){
+  .icerik .kart h2{font-size:clamp(21px,6.1vw,30px)}
+  .kart-bas{padding-bottom:9px;margin-bottom:11px}
+  .kart-bas .yazi{font-size:14px;margin-top:4px}
+  .kart .dev,.kart .birim{display:inline-block}
+  .kart .dev{margin-top:3px;margin-right:8px}
+  .kart .satirlar{margin-top:8px}
+}
+@media (max-width:899px) and (max-height:700px){.kart-bas .yazi{display:none}.kart .dev{font-size:40px}.kart .r{padding:6px 0;font-size:14px}}
+/* kapanış: yazı binanın ve bayrakların üstünde kalsın */
+.metin.son{top:max(76px,9%)}
+.metin.son .slogan{margin-top:10px}
+.metin.son .basla{margin-top:12px;padding:12px 22px}
