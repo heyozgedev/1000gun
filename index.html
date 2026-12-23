@@ -17,7 +17,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="yeni-tasarim/park/park.css?v=2">
+<link rel="stylesheet" href="yeni-tasarim/park/park.css?v=3">
 <script type="importmap">{ "imports": { "three": "./three/build/three.module.js", "three/addons/": "./three/examples/jsm/" } }</script>
 </head>
 <body>
@@ -76,13 +76,13 @@
   function yukle(src, hata) { var s = d.createElement('script'); s.type = 'module'; s.src = src; s.onerror = hata; d.body.appendChild(s); }
   if (liste) {
     kok.classList.add('liste-modu'); d.getElementById('liste').hidden = false;
-    yukle('yeni-tasarim/park/liste.js?v=2', function () { d.querySelector('#yukleme p').textContent = 'Sayfa açılamadı. Lütfen tarayıcınızı güncelleyip yeniden deneyin.'; });
+    yukle('yeni-tasarim/park/liste.js?v=3', function () { d.querySelector('#yukleme p').textContent = 'Sayfa açılamadı. Lütfen tarayıcınızı güncelleyip yeniden deneyin.'; });
     return;
   }
   var webgl = false; try { var t = d.createElement('canvas').getContext('webgl2'); webgl = !!t; var k = t && t.getExtension('WEBGL_lose_context'); if (k) k.loseContext(); } catch (e) {}
   if (!webgl || !(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('importmap'))) { window.parkListe('destek'); return; }
   addEventListener('error', function (e) { if (!hazir && e.filename && e.filename.indexOf(location.origin) === 0) window.parkListe('hata'); });
-  yukle('yeni-tasarim/park/park.js?v=2', function () { window.parkListe('hata'); });
+  yukle('yeni-tasarim/park/park.js?v=3', function () { window.parkListe('hata'); });
 })();
 </script>
 </body>
