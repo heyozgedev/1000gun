@@ -2,12 +2,8 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bursa'nın Kalbinde 1000 Gün Birlikte Her Gün</title>
-<meta name="description" content="Belediye binasının parkında yürüyün, 1000 günde birlikte neler yaptığımızı durak durak görün.">
-<meta name="theme-color" content="#f1ece2">
-<link rel="icon" type="image/png" sizes="64x64" href="../varlik/simge-64.png">
-<link rel="apple-touch-icon" href="../varlik/simge-180.png">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="tr_TR">
 <meta property="og:site_name" content="Osmangazi Belediyesi">
@@ -17,73 +13,8 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="park.css">
-<script type="importmap">{ "imports": { "three": "../../three/build/three.module.js", "three/addons/": "../../three/examples/jsm/" } }</script>
+<noscript><meta http-equiv="refresh" content="0;url=../../"></noscript>
 </head>
-<body>
-<div class="yukleme" id="yukleme" role="status">
-  <img src="../varlik/logo.png" alt="">
-  <p>Park hazırlanıyor</p>
-  <div class="cubuk"><i id="cubuk"></i></div>
-  <a id="listeyeGec" href="?liste=1" hidden>Beklemeden rakamları liste olarak gör</a>
-  <noscript>Bu sayfa için tarayıcınızda JavaScript açık olmalı.</noscript>
-</div>
-<div id="liste" hidden></div>
-<div id="sahne" aria-hidden="true"></div>
-<div class="pus" aria-hidden="true"></div>
-
-<header class="bar">
-  <a class="marka" href="#" data-git="0"><img src="../varlik/logo.png" alt="Osmangazi Belediyesi amblemi"><span>OSMANGAZİ<small>BELEDİYESİ</small></span></a>
-  <div class="sag">
-    <button class="yuvarlak" id="gece" aria-pressed="false" aria-label="Gece görünümü">☾</button>
-    <button class="menu-ac" id="menuAc" aria-expanded="false" aria-controls="menu">Duraklar <i aria-hidden="true">☰</i></button>
-  </div>
-</header>
-
-<nav class="noktalar" id="noktalar" aria-label="Duraklar"></nav>
-
-<main class="metin" id="metin" aria-live="polite"></main>
-
-<div class="ipucu" id="ipucu"><span>Devam etmek için kaydırın</span><i aria-hidden="true"></i></div>
-<div class="oklar">
-  <button id="geri" aria-label="Önceki durak">↑</button>
-  <button id="ileri" aria-label="Sonraki durak">↓</button>
-</div>
-
-<div class="sayfa" id="tumu" hidden>
-  <div class="sayfa-ic">
-    <div class="sayfa-bas"><b id="tumuAd"></b><button id="tumuKapa">Kapat ✕</button></div>
-    <ol id="tumuListe"></ol>
-  </div>
-</div>
-
-<div class="menu" id="menu" hidden>
-  <div class="menu-ic">
-    <div class="menu-ust"><p class="ust-yazi">PARKTA 13 DURAK</p><button id="menuKapa">Kapat ✕</button></div>
-    <ol id="menuListe"></ol>
-  </div>
-</div>
-<div class="perde" id="perde" aria-hidden="true"></div>
-
-<script>
-/* Açılış: 3B destekleniyorsa park, değilse liste. Eski tarayıcılarda da çalışsın diye sade yazıldı. */
-(function () {
-  var d = document, kok = d.documentElement, hazir = false, liste = /[?&]liste=1/.test(location.search);
-  window.parkIlerleme = function (o) { d.getElementById('cubuk').style.width = Math.round(30 + 70 * o) + '%'; };
-  window.parkHazir = function () { if (hazir) return; hazir = true; clearTimeout(bekle); d.body.classList.add('hazir'); };
-  window.parkListe = function (neden) { if (!liste) location.replace('?liste=1&neden=' + neden); };
-  var bekle = setTimeout(function () { d.getElementById('listeyeGec').hidden = false; }, 9000);
-  function yukle(src, hata) { var s = d.createElement('script'); s.type = 'module'; s.src = src; s.onerror = hata; d.body.appendChild(s); }
-  if (liste) {
-    kok.classList.add('liste-modu'); d.getElementById('liste').hidden = false;
-    yukle('liste.js', function () { d.querySelector('#yukleme p').textContent = 'Sayfa açılamadı. Lütfen tarayıcınızı güncelleyip yeniden deneyin.'; });
-    return;
-  }
-  var webgl = false; try { var t = d.createElement('canvas').getContext('webgl2'); webgl = !!t; var k = t && t.getExtension('WEBGL_lose_context'); if (k) k.loseContext(); } catch (e) {}
-  if (!webgl || !(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('importmap'))) { window.parkListe('destek'); return; }
-  addEventListener('error', function (e) { if (!hazir && e.filename && e.filename.indexOf(location.origin) === 0) window.parkListe('hata'); });
-  yukle('park.js', function () { window.parkListe('hata'); });
-})();
-</script>
-</body>
+<body style="background:#f1ece2"><a href="../../">1000 Gün</a>
+<script>(function(){var g=function(){location.replace('../../'+location.search)};try{fetch('../../',{cache:'reload'}).then(g,g)}catch(e){g()}})()</script></body>
 </html>
