@@ -452,7 +452,7 @@ function icerik(k) {
   return `<div class="icerik"><div class="kart">
       <div class="kart-bas"><p class="sira"><b>${pad(k)}</b> / ${N}</p><h2>${kelimeler(esc(m.kisa))}</h2><p class="yazi">${esc(m.yazi)}</p></div>${v.length ? `
       <div class="bas">${esc(etiket(v[0]).toLocaleUpperCase('tr'))}</div>
-      <div class="dev" data-say="${esc(v[0][0])}">${esc(v[0][0])}</div>
+      <div class="dev" data-say="${esc(v[0][0])}"><span>${esc(v[0][0])}</span></div>
       <div class="birim">${esc(v[0][1])}</div>
       <div class="satirlar">${v.slice(1, 3).map(r => `<div class="r"><span>${esc(etiket(r))}</span><b>${esc(r[0])}<small>${esc(r[1])}</small></b></div>`).join('')}</div>
       ${v.length > 3 ? `<button class="tumu" data-tumu="${k}">Tüm rakamlar (${v.length})</button>` : ''}`
@@ -473,9 +473,9 @@ function sayac(el) {   // "105 bin" → 0'dan sayarak
   const m = el.dataset.say.match(/^(\d{1,3}(?:\.\d{3})*|\d+)(?:,(\d+))?(.*)$/); if (!m) return;
   const hedef = parseFloat(m[1].replace(/\./g, '') + (m[2] ? '.' + m[2] : '')), d = m[2] ? m[2].length : 0, ek = m[3];
   const f = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: m[1].includes('.') ? 'always' : false });
-  const t0 = performance.now() + 450, sure = 1100;
-  const adim = now => { const x = kisit((now - t0) / sure), e = 1 - Math.pow(1 - x, 3); el.textContent = f.format(d ? hedef * e : Math.round(hedef * e)) + ek; if (x < 1 && el.isConnected) requestAnimationFrame(adim); };
-  requestAnimationFrame(adim);
+  const t0 = performance.now() + 450, sure = 1100, yazi = el.firstElementChild;
+  const adim = now => { const x = kisit((now - t0) / sure), e = 1 - Math.pow(1 - x, 3); yazi.textContent = f.format(d ? hedef * e : Math.round(hedef * e)) + ek; if (x < 1 && el.isConnected) requestAnimationFrame(adim); else el.classList.remove('sayiyor'); };
+  el.classList.add('sayiyor'); requestAnimationFrame(adim);
 }
 function noktalar() {
   const n = $('#noktalar');

@@ -203,3 +203,12 @@ body.gece .ucluk b{color:#fff}
 .metin.son{top:max(76px,9%)}
 .metin.son .slogan{margin-top:10px}
 .metin.son .basla{margin-top:12px;padding:12px 22px}
+/* sayı sayarken kart oynamasın: son değerin yeri baştan ayrılır, sayan yazı onun üstünde durur */
+.kart .dev{position:relative;white-space:nowrap}
+.kart .dev::before{content:attr(data-say);visibility:hidden}
+.kart .dev>span{position:absolute;left:0;top:0}
+/* açılış ve kapanış: yola çıkınca yazılar, düğmeler ve kutular birlikte kaybolur */
+.icerik.giris{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .4s,visibility 0s .4s}
+.icerik.giris.gor{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .6s}
+.kart .birim{transition:opacity .3s}
+.kart .dev.sayiyor+.birim{opacity:0}   /* sayarken ara değer daha geniş olabilir, birimin üstüne binmesin */
